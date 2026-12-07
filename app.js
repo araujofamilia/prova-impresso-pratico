@@ -12,8 +12,8 @@
 
   function aparelho() {
     try {
-      var a = localStorage.getItem('rect-aparelho');
-      if (!a) { a = 'ap-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('rect-aparelho', a); }
+      var a = localStorage.getItem('pig-aparelho');
+      if (!a) { a = 'ap-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('pig-aparelho', a); }
       return a;
     } catch (e) { return 'sem-armazenamento'; }
   }
@@ -40,8 +40,12 @@
       h += '<h2 class="titulo">' + esc(p.titulo) + '</h2>';
       h += '<div class="ident">' + esc(p.fonte) + '</div><ul>';
       p.ficha.forEach(function (it) { h += '<li>' + esc(it) + '</li>'; });
-      h += '</ul><div class="pergunta"><p><strong>Pedido:</strong> ' + esc(p.texto) + '</p>' +
-           '<textarea id="r-' + p.id + '" data-id="' + p.id + '" spellcheck="true"></textarea></div>';
+      h += '</ul>';
+      var itens = (p.itens && p.itens.length) ? p.itens : [{ id: p.id, texto: p.texto }];
+      itens.forEach(function (it) {
+        h += '<div class="pergunta"><p><strong>' + esc(it.texto) + '</strong></p>' +
+             '<textarea id="r-' + it.id + '" data-id="' + it.id + '" spellcheck="true"></textarea></div>';
+      });
       h += '</section>';
     });
     $('caso').innerHTML = h;
@@ -58,12 +62,12 @@
   }
 
   function guardarLocal() {
-    try { localStorage.setItem('rect-rascunho-' + estado.token, JSON.stringify(respostas())); } catch (e) {}
+    try { localStorage.setItem('pig-rascunho-' + estado.token, JSON.stringify(respostas())); } catch (e) {}
   }
 
   function preencher(r) {
     var local = null;
-    try { local = JSON.parse(localStorage.getItem('rect-rascunho-' + estado.token) || 'null'); } catch (e) {}
+    try { local = JSON.parse(localStorage.getItem('pig-rascunho-' + estado.token) || 'null'); } catch (e) {}
     Object.keys(r || {}).forEach(function (k) { var t = $('r-' + k); if (t) t.value = r[k]; });
     if (local) Object.keys(local).forEach(function (k) {
       var t = $('r-' + k);
@@ -134,7 +138,7 @@
     chamar({ acao: 'iniciar', nome: nome }).then(function (j) {
       if (!j.ok) { $('msg-entrada').textContent = j.erro; $('btn-comecar').disabled = false; return; }
       estado.token = j.token; estado.limite = j.limite; estado.desvio = j.agora - Date.now(); estado.caso = j.caso;
-      try { localStorage.setItem('rect-ultimo-nome', nome); } catch (e) {}
+      try { localStorage.setItem('pig-ultimo-nome', nome); } catch (e) {}
       $('tela-entrada').hidden = true; $('tela-atividade').hidden = false;
       $('b-nome').textContent = j.nome;
       $('aviso-retomada').hidden = !j.retomada;
@@ -159,7 +163,7 @@
   descobrirIp();
   $('r-min').textContent = C.minutos;
   $('prazo').textContent = 'Prazo para começar: até ' + new Date(C.fecha).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) + ' (horário de Brasília). Quem começar perto do prazo tem os ' + C.minutos + ' minutos completos.';
-  try { var u = localStorage.getItem('rect-ultimo-nome'); if (u) $('nome').value = u; } catch (e) {}
+  try { var u = localStorage.getItem('pig-ultimo-nome'); if (u) $('nome').value = u; } catch (e) {}
   $('form-entrada').addEventListener('submit', iniciar);
   $('btn-entregar').addEventListener('click', function () {
     if (confirm('Entregar agora? Depois de entregue, não reabre.')) { salvar().then(function () { entregar('aluno'); }); }

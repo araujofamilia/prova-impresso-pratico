@@ -1,8 +1,8 @@
-# Recuperação · Teoria do Jornalismo
+# Prova escrita individual · Impresso prático
 
-Teoria do Jornalismo · PUC-Campinas · 2026/2 · Prof. Artur Araujo
+Jornalismo Impresso Diário · turma matutina T0103 · PUC-Campinas · 2026/2 · Prof. Artur Araujo
 
-Prova de recuperação individual, com consulta, valendo 10,0: quatro casos de jornal (três questões curtas de 2,0 e uma longa de 4,0).
+Prova escrita individual, com consulta, valendo 5,0: quatro questões (pauta; apuração; texto; edição), cada uma com três letras.
 
 ## Como funciona
 
@@ -16,4 +16,4 @@ Prova de recuperação individual, com consulta, valendo 10,0: quatro casos de j
 
 - `index.html`, `style.css`, `app.js`: a página.
 - `config.js`: endereço do app da Web do Apps Script.
-- `apps-script/Code.gs`: o servidor. O banco de casos (com o gabarito) e a lista de quem faz a recuperação ficam num arquivo privado no Drive do professor, fora deste repositório.
+- `apps-script/Code.gs`: o servidor. As questões (com o gabarito) e a lista de quem faz a prova ficam num arquivo privado no Drive do professor, fora deste repositório.
