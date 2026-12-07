@@ -1,9 +1,9 @@
 /**
- * Recuperação · Teoria do Jornalismo · PUC-Campinas · 2026/2
+ * Prova escrita individual · Jornalismo Impresso Diário (matutina T0103) · PUC-Campinas · 2026/2
  * Prof. Artur Araujo
  *
  * Servidor da atividade (Google Apps Script, publicado como app da Web).
- * O banco de casos (com o gabarito) e a lista de quem faz a recuperação NÃO ficam no GitHub:
+ * As questões (com o gabarito) e a lista de quem faz a prova NÃO ficam no GitHub:
  * ficam num arquivo JSON privado no Drive do professor (CASOS_FILE_ID).
  *
  * Regras que o servidor garante:
@@ -18,7 +18,7 @@
  * autorizar, e publicar como app da Web (executar como: eu; acesso: qualquer pessoa).
  */
 
-var CASOS_FILE_ID = '1XY403ULdj-9HPl_w6FJx-9BGWB5QnNYI';
+var CASOS_FILE_ID = '17LpnPmRzhxmparqh5CKslaAjs_ehUjxX';
 var EMAIL_PROFESSOR = 'araujofamilia@gmail.com';
 var EMAIL_COPIA = 'artur.araujo@puc-campinas.edu.br,artur.araujo@campinas.sp.gov.br';
 var FOLGA_ENTREGA_MS = 2 * 60 * 1000;   // tolerância de rede depois do fim do tempo
@@ -45,6 +45,12 @@ function casarNome_(digitado, autorizados) {
     if (todos) return { incompleto: autorizados[i] };   // parte do nome de quem deve a atividade
   }
   return null;
+}
+
+function itensDe_(c) {
+  var out = [];
+  (c.partes || []).forEach(function (p) { (p.itens || [{ id: p.id, texto: p.texto }]).forEach(function (it) { out.push(it); }); });
+  return out;
 }
 
 function casoPublico_(c) {
@@ -213,15 +219,15 @@ function storeGoogle_() {
       var resp = JSON.parse(s.respostas_json || '{}');
       var ab = ss.getSheetByName('Respostas');
       var linha = [new Date(), s.nome, s.caso, s.status, new Date(Number(s.inicio)), s.entregue_em, s.ip_inicio, s.saidas_da_pagina];
-      caso.perguntas.forEach(function (p) { linha.push(resp[p.id] || ''); });
+      itensDe_(caso).forEach(function (p) { linha.push(resp[p.id] || ''); });
       ab.appendRow(linha);
       try {
-        var corpo = 'Entrega da recuperação (Teoria do Jornalismo)\n\nAluna/o: ' + s.nome + '\nCaso: ' + caso.titulo + ' (' + caso.veiculo + ')\nTeorias: ' + caso.teoria + '\nStatus: ' + s.status +
+        var corpo = 'Entrega da prova escrita (Impresso prático, matutina)\n\nAluna/o: ' + s.nome + '\nProva: ' + caso.titulo + ' (' + caso.veiculo + ')\nStatus: ' + s.status +
           '\nInício: ' + new Date(Number(s.inicio)).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) +
           '\nIP no início: ' + s.ip_inicio + '\nSaídas da página: ' + s.saidas_da_pagina + '\n\n';
-        caso.perguntas.forEach(function (p, i) { corpo += (i + 1) + '. ' + p.texto + '\n' + (resp[p.id] || '(em branco)') + '\n\n'; });
+        itensDe_(caso).forEach(function (p) { corpo += p.texto + '\n' + (resp[p.id] || '(em branco)') + '\n\n'; });
         corpo += 'Gabarito de referência (só para o professor):\n' + (caso.gabarito || '') + '\n\nPlanilha: ' + ss.getUrl();
-        MailApp.sendEmail({ to: EMAIL_PROFESSOR, cc: EMAIL_COPIA, subject: 'Recuperação (Teoria): ' + s.nome + ' (' + s.status + ')', body: corpo });
+        MailApp.sendEmail({ to: EMAIL_PROFESSOR, cc: EMAIL_COPIA, subject: 'Prova escrita (Impresso prático): ' + s.nome + ' (' + s.status + ')', body: corpo });
       } catch (e) { /* o registro na planilha já está feito */ }
     }
   };
@@ -256,15 +262,15 @@ function criarTudo() {
   var banco = lerBanco_();
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('PLANILHA_ID');
-  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Recuperação · Teoria do Jornalismo 2026-2 · respostas');
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Prova escrita · Impresso prático (Gustavo) 2026-2 · respostas');
   props.setProperty('PLANILHA_ID', ss.getId());
   var a = ss.getSheetByName('Sessões') || ss.insertSheet('Sessões');
   if (a.getLastRow() === 0) a.appendRow(CABECALHO);
   var r = ss.getSheetByName('Respostas') || ss.insertSheet('Respostas');
   var cabR = ['registrado_em', 'nome', 'caso', 'status', 'inicio', 'entregue_em', 'ip_inicio', 'saidas_da_pagina',
-              'q1 Um PIB, duas causas', 'q2 O bigode do chanceler', 'q3 Operação Natal', 'q4 Datacenters em Campinas'];
+              'q1a', 'q1b', 'q1c', 'q2a', 'q2b', 'q2c', 'q3a', 'q3b', 'q3c', 'q4a', 'q4b', 'q4c'];
   r.getRange(1, 1, 1, cabR.length).setValues([cabR]);
   var padrao = ss.getSheetByName('Página1') || ss.getSheetByName('Sheet1');
   if (padrao && ss.getSheets().length > 2) ss.deleteSheet(padrao);
-  Logger.log('Planilha: ' + ss.getUrl() + ' | casos: ' + banco.casos.length + ' | autorizados: ' + banco.autorizados.join(', '));
+  Logger.log('Planilha: ' + ss.getUrl() + ' | questões: ' + itensDe_(banco.casos[0]).length + ' | autorizados: ' + banco.autorizados.join(', '));
 }
